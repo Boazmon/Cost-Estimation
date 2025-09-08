@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Effort Estimator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1><i class="fas fa-calculator"></i> Project Effort Estimator</h1>
+                <p>Enter project details to estimate required effort</p>
+            </div>
+            
+            <div class="card-body">
+                <form id="prediction-form">
+                    <div class="form-group">
+                        <label for="object_points">
+                            <i class="fas fa-dot-circle"></i> Object Points
+                        </label>
+                        <input type="number" id="object_points" name="object_points" required 
+                               placeholder="Enter object points count">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contract_maturity">
+                            <i class="fas fa-file-contract"></i> Contract Maturity (1-5)
+                        </label>
+                        <input type="number" id="contract_maturity" name="contract_maturity" min="1" max="5" required 
+                               placeholder="Rate contract maturity (1-5)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="management_support">
+                            <i class="fas fa-handshake"></i> Top Management Support (1-5)
+                        </label>
+                        <input type="number" id="management_support" name="management_support" min="1" max="5" required 
+                               placeholder="Rate management support (1-5)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manager_experience">
+                            <i class="fas fa-user-tie"></i> Project Manager Experience (1-5)
+                        </label>
+                        <input type="number" id="manager_experience" name="manager_experience" min="1" max="5" required 
+                               placeholder="Rate manager experience (1-5)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="schedule_quality">
+                            <i class="fas fa-calendar-check"></i> Schedule Quality (1-5)
+                        </label>
+                        <input type="number" id="schedule_quality" name="schedule_quality" min="1" max="5" required 
+                               placeholder="Rate schedule quality (1-5)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="requirement_accuracy">
+                            <i class="fas fa-clipboard-check"></i> Requirement Accuracy (1-5)
+                        </label>
+                        <input type="number" id="requirement_accuracy" name="requirement_accuracy" min="1" max="5" required 
+                               placeholder="Rate requirement accuracy (1-5)">
+                    </div>
+                    
+                    <button type="submit" class="btn-predict">
+                        <i class="fas fa-calculator"></i> Estimate Effort
+                    </button>
+                </form>
+                
+                <div id="result-container" class="hidden">
+                    <div class="result-card">
+                        <h3><i class="fas fa-chart-line"></i> Estimated Effort</h3>
+                        <div class="result-value" id="prediction-result">0</div>
+                        <p class="result-message">This is the estimated effort required for your project</p>
+                        <button class="btn-reset" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Make Another Estimation
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="error-container" class="hidden">
+                    <div class="error-card">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Error</h3>
+                        <p id="error-message">An error occurred</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer">
+                <p>Powered by Machine Learning | © 2023 Effort Estimator</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#prediction-form').submit(function(e) {
+                e.preventDefault();
+                
+                // Show loading state
+                $('.btn-predict').html('<i class="fas fa-spinner fa-spin"></i> Calculating...');
+                
+                $.ajax({
+                    type: 'POST',
+                    url: '/predict',
+                    data: $(this).serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            $('#prediction-result').text(response.prediction);
+                            $('#result-container').removeClass('hidden');
+                            $('#error-container').addClass('hidden');
+                        } else {
+                            $('#error-message').text(response.message);
+                            $('#error-container').removeClass('hidden');
+                            $('#result-container').addClass('hidden');
+                        }
+                    },
+                    error: function() {
+                        $('#error-message').text('An unexpected error occurred. Please try again.');
+                        $('#error-container').removeClass('hidden');
+                        $('#result-container').addClass('hidden');
+                    },
+                    complete: function() {
+                        $('.btn-predict').html('<i class="fas fa-calculator"></i> Estimate Effort');
+                    }
+                });
+            });
+        });
+        
+        function resetForm() {
+            $('#prediction-form')[0].reset();
+            $('#result-container').addClass('hidden');
+            $('#error-container').addClass('hidden');
+        }
+    </script>
+</body>
+</html>
